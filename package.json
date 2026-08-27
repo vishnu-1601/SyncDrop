@@ -6,7 +6,7 @@
     "license": "Copyright by The Social Code Repository",
     "scripts": {
         "start": "node app.js",
-        "build": "parcel build src/index.html --public-url ./"
+        "build": "parcel build src/index.html --public-url ./ --no-cache"
     },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^7.2.0",
