@@ -1,0 +1,10 @@
+div.component_ToggleDirectionButton {
+
+    display: none;
+
+    &.show {
+        display: block;
+    }
+
+    margin-bottom: 30px;
+}

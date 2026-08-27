@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncDrop - Secure Text & Password Transfer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --primary-color: #4a90e2;
+            --primary-hover: #357abd;
+            --card-bg: #fff;
+            --border-radius: 12px;
+            --shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+        header { text-align: center; padding: 2rem 1rem; background: var(--card-bg); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h1 { color: var(--primary-color); font-weight: 700; margin-bottom: 0.5rem; }
+        .tagline { color: #666; font-size: 1.1rem; }
+        main { flex: 1; max-width: 800px; margin: 2rem auto; width: 100%; padding: 0 1rem; }
+        
+        .card { background: var(--card-bg); padding: 2rem; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 2rem; }
+        .hidden { display: none !important; }
+        
+        /* Connector Styles */
+        .component_Connector { text-align: center; }
+        .component_MenuConnectionType_buttons { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
+        .component_MenuConnectionType_button { padding: 0.75rem 1.5rem; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 500; }
+        .component_MenuConnectionType_button.selected { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .qr-container { display: flex; justify-content: center; margin: 2rem 0; }
+        .component_Connector_instructions_code { font-size: 2rem; font-weight: 700; letter-spacing: 0.2rem; color: var(--primary-color); margin: 1rem 0; }
+        
+        /* Input Styles */
+        .component_DataInput.show { display: block; }
+        .component_DataInput { display: none; }
+        .sender_menu { display: flex; gap: 1rem; margin-bottom: 1rem; border-bottom: 2px solid #eee; padding-bottom: 1rem; }
+        .sender_menu_tab { cursor: pointer; font-weight: 600; padding: 0.5rem 1rem; border-radius: 6px; }
+        .sender_menu_tab.selected { background: #eef5fc; color: var(--primary-color); }
+        .data_input { width: 100%; padding: 1rem; border: 2px solid #eee; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; display: none; }
+        .data_input.selected { display: block; }
+        textarea.data_input { min-height: 150px; resize: vertical; }
+        .button { background: var(--primary-color); color: #fff; border: none; padding: 1rem 2rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
+        .button:hover { background: var(--primary-hover); }
+        .button.disabled { background: #ccc; cursor: not-allowed; }
+        
+        /* Output Styles */
+        .receiver_data { background: #f8fafc; border: 2px dashed #cbd5e1; padding: 2rem; border-radius: 8px; text-align: center; margin-bottom: 1rem; }
+        .component_DataOutput { display: none; }
+        
+        /* State Modifiers */
+        .showProgress .sender_data_label_data_input { display: none; }
+        .component_Waiting { text-align: center; padding: 2rem; display: none; }
+        
+        footer { text-align: center; padding: 2rem; color: #666; font-size: 0.9rem; }
+        footer a { color: var(--primary-color); text-decoration: none; }
+        
+        /* Hiding unused mimoto elements */
+        .component_MenuConnectionType, .component_AlertMessage_container, .warning_security_compromised, [data-mimoto-id="component_DataInput_donate"], [data-mimoto-id="component_DataOutput_donate"], [data-mimoto-id="component_ManualConnectHandshake"], [data-mimoto-id="type_invite"], [data-mimoto-id="button-invite"], [data-mimoto-id="button-manually"] { display: none !important; }
+    </style>
+    <script>
+        window.SERVER_IP = "<%= localIp %>";
+    </script>
+</head>
+<body>
+    <div data-mimoto-id="interface">
+        <header>
+            <h1>SyncDrop</h1>
+            <p class="tagline">Securely transfer text and passwords</p>
+        </header>
+
+        <div data-mimoto-id="interface-content">
+            <main data-mimoto-id="component_Client" class="component_Client">
+                
+                <!-- Connection Section -->
+                <section class="card">
+                    <div data-mimoto-id="component_Connector" class="component_Connector">
+                        <div data-mimoto-id="card_front"></div>
+                        <div data-mimoto-id="card_back" style="display:none;"></div>
+                        <div data-mimoto-id="component_MenuConnectionType" class="component_MenuConnectionType">
+                            <div data-mimoto-id="arrow" style="display:none;"></div>
+                            <div data-mimoto-id="button-container" class="component_MenuConnectionType_buttons">
+                                <div data-mimoto-id="button-scan" class="component_MenuConnectionType_button selected">Scan QR</div>
+                                <div data-mimoto-id="button-manually" class="component_MenuConnectionType_button">Manual Code</div>
+                                <div data-mimoto-id="button-invite" class="component_MenuConnectionType_button hidden">Invite</div>
+                            </div>
+                        </div>
+
+                        <div data-mimoto-id="connectiontypes-container">
+                            <div data-mimoto-id="type_scan">
+                                <p>Scan with another device to connect</p>
+                                <div data-mimoto-id="container" class="qr-container"></div>
+                            </div>
+
+                            <div data-mimoto-id="type_manually" class="hidden">
+                                <p>Enter this code on the other device:</p>
+                                <div data-mimoto-id="instructions">
+                                    <div data-mimoto-id="code" class="component_Connector_instructions_code"></div>
+                                </div>
+                                <div data-mimoto-id="connect_url" style="display:none;"></div>
+                                <div data-mimoto-id="countdown" style="display:none;"></div>
+                            </div>
+                            
+                            <div data-mimoto-id="type_invite" class="hidden">
+                                <div data-mimoto-id="timetillexpiration" style="display:none;"></div>
+                                <div data-mimoto-id="button-refreshtoken" style="display:none;"></div>
+                                <div data-mimoto-id="notification-copiedtoclipboard" style="display:none;"></div>
+                                <div data-mimoto-id="inviteoptions" style="display:none;">
+                                    <div data-mimoto-id="button-whatsapp"></div>
+                                    <div data-mimoto-id="button-telegram"></div>
+                                    <div data-mimoto-id="button-email"></div>
+                                    <div data-mimoto-id="button-copylink"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Input (for the other device) -->
+                    <div data-mimoto-id="component_ManualConnectInput" class="hidden" style="margin-top: 2rem;">
+                        <h3 data-mimoto-id="title">Enter Connection Code</h3>
+                        <p data-mimoto-id="subtitle" style="display:none;"></p>
+                        <div data-mimoto-id="handshakecode" style="display:none;"></div>
+                        <div data-mimoto-id="manualcodeinput" style="display:flex; justify-content:center; gap:10px; margin: 1rem 0;">
+                            <input data-mimoto-id="char1" type="text" maxlength="1" style="width:40px; text-align:center; padding:10px; font-size:1.2rem;">
+                            <input data-mimoto-id="char2" type="text" maxlength="1" style="width:40px; text-align:center; padding:10px; font-size:1.2rem;">
+                            <input data-mimoto-id="char3" type="text" maxlength="1" style="width:40px; text-align:center; padding:10px; font-size:1.2rem;">
+                            <span style="align-self:center;">-</span>
+                            <input data-mimoto-id="char4" type="text" maxlength="1" style="width:40px; text-align:center; padding:10px; font-size:1.2rem;">
+                            <input data-mimoto-id="char5" type="text" maxlength="1" style="width:40px; text-align:center; padding:10px; font-size:1.2rem;">
+                            <input data-mimoto-id="char6" type="text" maxlength="1" style="width:40px; text-align:center; padding:10px; font-size:1.2rem;">
+                        </div>
+                        <div data-mimoto-id="message" style="color:red; margin-bottom:1rem; text-align:center;"></div>
+                        <button data-mimoto-id="button" class="button">Connect</button>
+                    </div>
+                </section>
+
+                <!-- Data Input Section (Sender) -->
+                <section class="card component_DataInput unlocked" data-mimoto-id="component_DataInput">
+                    <div class="sender_input">
+                        <div id="sender_menu" class="sender_menu">
+                            <div data-type="text" class="sender_menu_tab selected">Text</div>
+                            <div data-type="password" class="sender_menu_tab">Password</div>
+                            <div data-type="file" class="sender_menu_tab hidden" style="display:none;">File</div>
+                        </div>
+                        <div class="sender_data">
+                            <div data-mimoto-id="sender_data_label_data">
+                                <div class="sender_data_label_data_input">
+                                    <textarea data-mimoto-id="data_input_text" class="data_input selected" placeholder="Type your text here..."></textarea>
+                                    <input data-mimoto-id="data_input_password" class="data_input" type="password" placeholder="Enter password...">
+                                    <div data-mimoto-id="data_input_file" class="data_input hidden"></div>
+                                </div>
+                                <div class="sender_data_label_cover_label hidden" style="text-align:center; padding: 2rem;">
+                                    <span data-mimoto-id="progress">Encrypting data...</span>
+                                </div>
+                            </div>
+                            <button data-mimoto-id="button_input_send" class="button disabled">Send Securely</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Waiting Section -->
+                <section class="card component_Waiting" data-mimoto-id="component_Waiting">
+                    <h3 style="margin-bottom:1rem;">Device Connected!</h3>
+                    <p>Waiting for data from sender...</p>
+                </section>
+
+                <!-- Data Output Section (Receiver) -->
+                <section class="card component_DataOutput" data-mimoto-id="component_DataOutput">
+                    <div data-mimoto-id="progress" style="display:none;"></div>
+                    <div data-mimoto-id="component_DataOutput_container"></div>
+                    <div data-mimoto-id="component_ClearClipboard" style="margin-top: 2rem; text-align: center;">
+                        <button data-mimoto-id="button_clear" class="button" style="background: #e74c3c;">Clear Clipboard</button>
+                    </div>
+                    <div data-mimoto-id="component_DataOutput_donate" style="display:none;">
+                        <div data-mimoto-id="donate_funding_cost"></div>
+                        <div data-mimoto-id="donate_funding_bar"></div>
+                        <div data-mimoto-id="donate_funding_raised"></div>
+                        <div data-mimoto-id="donate_funding_percentage"></div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <footer>
+            <div data-mimoto-id="footer-collapsed">
+                <p>&copy; 2026 SyncDrop. Simple & Secure.</p>
+            </div>
+            <!-- Dummy elements to prevent errors from JS -->
+            <div data-mimoto-id="footer-expanded" style="display:none;"></div>
+            <div data-mimoto-id="footer-collapsed-background" style="display:none;"></div>
+            <div data-mimoto-id="component_DataInput_donate" style="display:none;">
+                <div data-mimoto-id="donate_funding_cost"></div>
+                <div data-mimoto-id="donate_funding_bar"></div>
+                <div data-mimoto-id="donate_funding_raised"></div>
+                <div data-mimoto-id="donate_funding_percentage"></div>
+            </div>
+            <div data-mimoto-id="component_DataOutput_donate" style="display:none;">
+                <div data-mimoto-id="donate_funding_cost"></div>
+                <div data-mimoto-id="donate_funding_bar"></div>
+                <div data-mimoto-id="donate_funding_raised"></div>
+                <div data-mimoto-id="donate_funding_percentage"></div>
+            </div>
+            <div data-mimoto-id="component_ManualConnectHandshake" style="display:none;">
+                <span data-mimoto-id="char1"></span>
+                <span data-mimoto-id="char2"></span>
+                <span data-mimoto-id="char3"></span>
+                <span data-mimoto-id="char4"></span>
+                <div data-mimoto-id="button"></div>
+            </div>
+            <div data-mimoto-id="component_AlertMessage" style="display:none;">
+                <div data-mimoto-id="label"></div>
+                <div data-mimoto-id="menu"></div>
+                <div data-mimoto-id="button"></div>
+            </div>
+            <div data-mimoto-id="component_ToggleDirectionButton" style="display:none;">
+                <div data-mimoto-id="button"></div>
+            </div>
+            <div data-mimoto-id="warning_security_compromised" style="display:none;"></div>
+        </footer>
+    </div>
+
+    <!-- Receiver Data Template -->
+    <div id="templates" style="display: none;">
+        <div id="template-data" class="receiver_data">
+            <div data-mimoto-id="placeholder" class="hidden"></div>
+            <div data-mimoto-id="content">
+                <div data-mimoto-id="coverlabel" style="display:none;"></div>
+                <div data-mimoto-id="indicator" style="display:none;"></div>
+                <div data-mimoto-id="receiver_data_label_data" style="font-size: 1.2rem; margin-bottom: 1.5rem; word-break: break-all;"></div>
+                <button data-mimoto-id="receiver_data_button" class="button">Copy to Clipboard</button>
+                <div data-mimoto-id="optionsmenu" style="display:none;">
+                    <span data-mimoto-id="receiver_data_lifetime"></span>
+                    <a data-mimoto-id="receiver_data_option_extend"></a>
+                    <a data-mimoto-id="receiver_data_option_clearnow"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Provide required config for the vanilla JS client
+        document.CopyPaste = {
+            autoRun: true
+        };
+    </script>
+    <script src="/static/dist/<%= manifest['main.js'] || 'main.js' %>"></script>
+</body>
+</html>
