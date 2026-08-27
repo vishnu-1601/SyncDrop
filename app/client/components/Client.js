@@ -12,11 +12,6 @@ const Connector = require('./Connector/Connector');
 const ConnectorEvents = require('./Connector/ConnectorEvents');
 const DataInput = require('./DataInput/DataInput');
 const DataOutput = require('./DataOutput/DataOutput');
-const ToggleDirectionButton = require('./ToggleDirectionButton/ToggleDirectionButton');
-const ToggleDirectionStates = require('./ToggleDirectionButton/ToggleDirectionStates');
-const ManualConnectInput = require('./ManualConnectInput/ManualConnectInput');
-const ManualConnectHandshake = require('./ManualConnectHandshake/ManualConnectHandshake');
-const AlertMessage = require('./AlertMessage/AlertMessage');
 
 // import managers
 const DataManager = require('./../managers/DataManager');
@@ -42,17 +37,13 @@ module.exports.prototype = {
     _bIsPrimaryDevice: null,
     _bIsManualConnect: false,
     _sState: null,
-    _sDirection: ToggleDirectionStates.prototype.DEFAULT,
+    _sState: null,
     _socketIDs: {}, // OFFLINE_RESCUE_#1
 
     // components
     _connector: null,
-    _manualConnectInput: null,
-    _manualConnectHandshake: null,
     _dataOutput: null,
     _dataInput: null,
-    _alertMessage: null,
-    _toggleDirectionButton: null,
 
     // security
     _myKeyPair: null,
@@ -230,39 +221,6 @@ module.exports.prototype = {
         this._dataInput.addEventListener(DataInput.prototype.REQUEST_DATABROADCAST, this._onRequestDataBroadcast.bind(this));
 
 
-        // --- alert message
-
-        // 8. setup
-        this._alertMessage = new AlertMessage();
-
-
-        // --- toggle direction
-
-        // 9. init
-        this._toggleDirectionButton = new ToggleDirectionButton();
-
-        // 10. configure
-        this._socket.on(ConnectorEvents.prototype.UPDATE_TOGGLE_DIRECTION, this._onUpdateToggleDirection.bind(this));
-
-        // 11. configure
-        this._toggleDirectionButton.addEventListener(ToggleDirectionButton.prototype.REQUEST_TOGGLE_DIRECTION, this._onRequestToggleDirection.bind(this));
-
-
-        // --- manual connect
-
-
-        // 12. verify
-        if (this._bIsManualConnect)
-        {
-            // a. init
-            this._manualConnectInput = new ManualConnectInput();
-
-            // b. configure
-            this._manualConnectInput.addEventListener(ManualConnectInput.prototype.REQUEST_CONNECT_BY_MANUALCODE, this._onManualConnectInputRequestConnectByManualCode.bind(this));
-
-            // c. toggle
-            this._manualConnectInput.show();
-        }
     },
 
 
@@ -281,9 +239,6 @@ module.exports.prototype = {
         // 1. store - OFFLINE_RESCUE_#1
         if (this._socketIDs.current) this._socketIDs.previous = this._socketIDs.current;
         this._socketIDs.current = this._socket.id;
-
-        // 2. hide
-        this._alertMessage.hide();
 
         // 3. select
         if (!this._isRegisteredDevice())
@@ -318,7 +273,7 @@ module.exports.prototype = {
     _socketConnectFailed: function()
     {
         if (this._bIntentionalIdleDisconnect) return;
-        this._alertMessage.show('Connection failed. Please try again later!');
+        alert('Connection failed. Please try again later!');
     },
 
     /**
@@ -338,7 +293,7 @@ module.exports.prototype = {
         this._disableInterface();
 
         // 4. output
-        if (this._alertMessage) this._alertMessage.show('No connection. Are you still online?');
+        if (this._alertMessage) alert('No connection. Are you still online?');
     },
 
     /**
@@ -354,7 +309,7 @@ module.exports.prototype = {
         if (this._bIntentionalIdleDisconnect) return;
 
         // 3. notify
-        if (this._alertMessage) this._alertMessage.show('You seem to have gone offline .. reconnecting ..');
+        if (this._alertMessage) alert('You seem to have gone offline .. reconnecting ..');
     },
 
 
@@ -471,7 +426,7 @@ module.exports.prototype = {
         this._disableInterface();
 
         // 3. output
-        this._alertMessage.show('The link you are trying to use is not working. Please try again.', true);
+        alert('The link you are trying to use is not working. Please try again.');
     },
 
     /**
@@ -555,7 +510,7 @@ module.exports.prototype = {
         this._setState(this._sState, false);
 
         // 3. output
-        this._alertMessage.show('The other device has been disconnected. Is it still online?');
+        alert('The other device has been disconnected. Is it still online?');
     },
 
     /**
@@ -639,7 +594,7 @@ module.exports.prototype = {
     _onErrorSecondaryDeviceConnectByManualCodeTokenNotFound: function()
     {
         // 1. toggle
-        this._manualConnectInput.enable('The code you are trying to use seems to be incorrect or is expired.<br>Please try again.');
+        
     },
 
     /**
@@ -649,17 +604,17 @@ module.exports.prototype = {
     _onUpdateSecondaryDeviceManualCodeAccepted: function()
     {
         // 1. hide
-        this._manualConnectInput.hide();
+        
 
         // 2. create
         let sConfirmationCode = '';
         for (let nCharIndex = 0; nCharIndex < 4; nCharIndex++) sConfirmationCode += Math.floor(Math.random() * 10);
 
         // 3. init
-        this._manualConnectHandshake = new ManualConnectHandshake();
+        
 
         // 4. show
-        this._manualConnectHandshake.show(sConfirmationCode);
+        
 
         // 5. communicate
         this._socket.emit(ConnectorEvents.prototype.REQUEST_SECONDARYDEVICE_MANUALCODE_HANDSHAKE, sConfirmationCode);
@@ -675,16 +630,16 @@ module.exports.prototype = {
         this._connector.hide();
 
         // 2. init
-        this._manualConnectHandshake = new ManualConnectHandshake();
+        
 
         // 3. show
-        this._manualConnectHandshake.show(sConfirmationCode);
+        
 
         // 4. configure
         this._manualConnectHandshake.addEventListener(ManualConnectHandshake.prototype.REQUEST_CONFIRM_HANDSHAKE, this._ManualConnectHandshakeRequestConfirmHandshake.bind(this));
 
         // 5. enable
-        this._manualConnectHandshake.enableButton();
+        
     },
 
     /**
@@ -843,11 +798,6 @@ module.exports.prototype = {
         // 3. store
         this._dataManager.addPackage(receivedData);
 
-        // 4. verify and disable
-        if (receivedData.packageNumber === 0) this._toggleDirectionButton.disable();
-
-        // 5. verify and enable
-        if (receivedData.packageNumber === receivedData.packageCount - 1) this._toggleDirectionButton.enable();
     },
 
     /**
@@ -993,11 +943,11 @@ module.exports.prototype = {
     {
         // 1. hide
         if (this._connector) this._connector.hide();
-        if (this._manualConnectInput) this._manualConnectInput.hide();
-        if (this._manualConnectHandshake) this._manualConnectHandshake.hide();
+        if (this._manualConnectInput) 
+        
         if (this._dataOutput) this._dataOutput.hide();
         if (this._dataInput) this._dataInput.hide();
-        if (this._toggleDirectionButton) this._toggleDirectionButton.hide();
+        
     },
 
 
@@ -1239,7 +1189,7 @@ module.exports.prototype = {
         this._sState = sState;
 
         // 2. toggle visibility
-        this._alertMessage.hide();
+        
 
         // 3. select
         switch(this._sState)
@@ -1278,14 +1228,14 @@ module.exports.prototype = {
                     // I. toggle visibility
                     if (this._isOutputDevice())
                     {
-                        this._toggleDirectionButton.show();
+                        
                         this._dataInput.hide();
                         this._dataOutput.unmute();
                         this._dataOutput.show();
                     }
                     else
                     {
-                        this._toggleDirectionButton.hide();
+                        
                         this._dataInput.show();
                         this._dataOutput.mute();
                         this._dataOutput.hide();

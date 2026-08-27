@@ -17,7 +17,7 @@ module.exports = {
         './app/client/SyncDrop.client.scss',
     ],
     output: {
-        path: path.resolve(__dirname, 'web/static/dist'),
+        path: path.resolve(__dirname, 'public/dist'),
         filename: 'SyncDrop.[chunkhash].js'
     },
     watch: true,

@@ -13,7 +13,6 @@ const Pair = require('./Pair');
 const Token = require('./Token');
 const Utils = require('./../utils/Utils');
 const ConnectorEvents = require('./../../client/components/Connector/ConnectorEvents');
-const ToggleDirectionStates = require('./../../client/components/ToggleDirectionButton/ToggleDirectionStates');
 const ConnectionTypes = require('./../../client/components/Connector/ConnectionTypes');
 
 // import extenders
@@ -111,7 +110,7 @@ module.exports.prototype = {
         // 2. init
         this._sPairID = Module_GenerateUniqueID({ length: 32 });
         this._nCreated = new Date().getTime();
-        this._sDirection = ToggleDirectionStates.prototype.DEFAULT;
+        this._sDirection = 'DEFAULT';
 
         // per-instance transfer state (prevents sharing one map across all pairs)
         this._aTransferTimes = {};
@@ -521,7 +520,7 @@ module.exports.prototype = {
     toggleDirection: function()
     {
         // 1. toggle
-        this._sDirection = (this._sDirection === ToggleDirectionStates.prototype.DEFAULT) ? ToggleDirectionStates.prototype.SWAPPED : ToggleDirectionStates.prototype.DEFAULT;
+        this._sDirection = (this._sDirection === 'DEFAULT') ? 'SWAPPED' : 'DEFAULT';
     },
 
     /**
@@ -531,7 +530,7 @@ module.exports.prototype = {
     sendData: function(encryptedData)
     {
         // 1. verify
-        if (this.getDirection() === ToggleDirectionStates.prototype.SWAPPED)
+        if (this.getDirection() === 'SWAPPED')
         {
             // a. verify or exit
             if (!this.hasSecondaryDevice()) return;
@@ -543,7 +542,7 @@ module.exports.prototype = {
         }
 
         // 2. register
-        let receiverSocket = (this.getDirection() === ToggleDirectionStates.prototype.SWAPPED) ? this.getSecondaryDevice() : this.getPrimaryDevice();
+        let receiverSocket = (this.getDirection() === 'SWAPPED') ? this.getSecondaryDevice() : this.getPrimaryDevice();
 
         // 3. first package: register transfer before emit so DATA_RECEIVED cannot arrive first
         if (encryptedData.packageNumber === 0)

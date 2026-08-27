@@ -25,14 +25,14 @@ Make a duplicate of `SyncDrop.config.json-dist`, name it `SyncDrop.config.json` 
 If you make any changes to the client-side JavaScript or SCSS, you must run Webpack:
 ```bash
 npm install
-npx webpack --mode production
+npm run build
 ```
 
 #### Step 3 - Start the server
 In your root directory, start the server script:
 
 ```bash
-node app/server/SyncDrop.server.js mode=dev https=false mongoauthenticate=false 
+npm start
 ```
 
 | Argument | Value | comment |
@@ -42,8 +42,8 @@ node app/server/SyncDrop.server.js mode=dev https=false mongoauthenticate=false
 | mongo | "true" or "false" | Use MongoDB |
 | mongoauthenticate | "true" or "false" | Use MongoDB's authentication |
 
-If you deploy to **Render**, you can simply use the following Start Command:
+If you deploy to **Render**, you can simply set the Start Command to:
 ```bash
-node app/server/SyncDrop.server.js mode=production https=false
+npm start
 ```
 (Render automatically handles external HTTPS).

@@ -4,6 +4,10 @@
     "description": "Frictionless sharing between devices",
     "repository": "https://github.com/SebastianKersten/SyncDrop",
     "license": "Copyright by The Social Code Repository",
+    "scripts": {
+        "start": "node app.js mode=production https=false mongoauthenticate=false",
+        "build": "npx webpack --mode production"
+    },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^7.2.0",
         "@thesocialcode/mimoto": "^1.0.2",

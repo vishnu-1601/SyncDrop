@@ -9,7 +9,6 @@
 
 // import
 const QRCodeGenerator = require('qrcode-generator');
-const MenuConnectionType = require('./../MenuConnectionType/MenuConnectionType');
 const ConnectionTypes = require('./ConnectionTypes');
 
 // import helpers
@@ -169,13 +168,6 @@ module.exports.prototype = {
         this._elCardFront.appendChild(this._aConnectionTypes[this._sCurrentConnectionType]);
 
 
-        // ---
-
-        // 13. init
-        this._menuConnectionType = new MenuConnectionType();
-
-        // 14. configure
-        this._menuConnectionType.addEventListener(MenuConnectionType.prototype.REQUEST_TOGGLE_CONNECTIONTYPE, this._onRequestToggleConnectionType.bind(this));
     },
 
 

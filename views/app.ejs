@@ -5,61 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SyncDrop - Secure Text & Password Transfer</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #f4f7f6;
-            --text-color: #333;
-            --primary-color: #4a90e2;
-            --primary-hover: #357abd;
-            --card-bg: #fff;
-            --border-radius: 12px;
-            --shadow: 0 8px 20px rgba(0,0,0,0.05);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
-        header { text-align: center; padding: 2rem 1rem; background: var(--card-bg); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        h1 { color: var(--primary-color); font-weight: 700; margin-bottom: 0.5rem; }
-        .tagline { color: #666; font-size: 1.1rem; }
-        main { flex: 1; max-width: 800px; margin: 2rem auto; width: 100%; padding: 0 1rem; }
-        
-        .card { background: var(--card-bg); padding: 2rem; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 2rem; }
-        .hidden { display: none !important; }
-        
-        /* Connector Styles */
-        .component_Connector { text-align: center; }
-        .component_MenuConnectionType_buttons { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
-        .component_MenuConnectionType_button { padding: 0.75rem 1.5rem; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 500; }
-        .component_MenuConnectionType_button.selected { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-        .qr-container { display: flex; justify-content: center; margin: 2rem 0; }
-        .component_Connector_instructions_code { font-size: 2rem; font-weight: 700; letter-spacing: 0.2rem; color: var(--primary-color); margin: 1rem 0; }
-        
-        /* Input Styles */
-        .component_DataInput.show { display: block; }
-        .component_DataInput { display: none; }
-        .sender_menu { display: flex; gap: 1rem; margin-bottom: 1rem; border-bottom: 2px solid #eee; padding-bottom: 1rem; }
-        .sender_menu_tab { cursor: pointer; font-weight: 600; padding: 0.5rem 1rem; border-radius: 6px; }
-        .sender_menu_tab.selected { background: #eef5fc; color: var(--primary-color); }
-        .data_input { width: 100%; padding: 1rem; border: 2px solid #eee; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; display: none; }
-        .data_input.selected { display: block; }
-        textarea.data_input { min-height: 150px; resize: vertical; }
-        .button { background: var(--primary-color); color: #fff; border: none; padding: 1rem 2rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s; }
-        .button:hover { background: var(--primary-hover); }
-        .button.disabled { background: #ccc; cursor: not-allowed; }
-        
-        /* Output Styles */
-        .receiver_data { background: #f8fafc; border: 2px dashed #cbd5e1; padding: 2rem; border-radius: 8px; text-align: center; margin-bottom: 1rem; }
-        .component_DataOutput { display: none; }
-        
-        /* State Modifiers */
-        .showProgress .sender_data_label_data_input { display: none; }
-        .component_Waiting { text-align: center; padding: 2rem; display: none; }
-        
-        footer { text-align: center; padding: 2rem; color: #666; font-size: 0.9rem; }
-        footer a { color: var(--primary-color); text-decoration: none; }
-        
-        /* Hiding unused mimoto elements */
-        .component_MenuConnectionType, .component_AlertMessage_container, .warning_security_compromised, [data-mimoto-id="component_DataInput_donate"], [data-mimoto-id="component_DataOutput_donate"], [data-mimoto-id="component_ManualConnectHandshake"], [data-mimoto-id="type_invite"], [data-mimoto-id="button-invite"], [data-mimoto-id="button-manually"] { display: none !important; }
-    </style>
+    <link rel="stylesheet" href="/css/style.css">
     <script>
         window.SERVER_IP = "<%= localIp %>";
     </script>
@@ -246,6 +192,6 @@
             autoRun: true
         };
     </script>
-    <script src="/static/dist/<%= manifest['main.js'] || 'main.js' %>"></script>
+    <script src="/dist/<%= manifest['main.js'] || 'main.js' %>"></script>
 </body>
 </html>

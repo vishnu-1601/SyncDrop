@@ -8,13 +8,6 @@
 
 
 // import external classes
-const Module_HTTP = require('http');
-const Module_FS = require('fs');
-const Module_HTTPS = require('https');
-const Module_SocketIO = require('socket.io');
-const Module_Express = require('express');
-const Module_GenerateUniqueID = require('generate-unique-id');
-const Module_LogToFile = require('log-to-file');
 const Module_OS = require('os');
 
 // import core module
@@ -30,9 +23,7 @@ const Token = require('./components/Token');
 const TokenManager = require('./components/TokenManager');
 const MongoDB = require('./components/MongoDB');
 const Logger = require('./components/Logger');
-const StartupInfo = require('./components/StartupInfo');
 const Utils = require('./utils/Utils');
-const ToggleDirectionStates = require('./../client/components/ToggleDirectionButton/ToggleDirectionStates');
 const ConnectorEvents = require('./../client/components/Connector/ConnectorEvents');
 const ConnectionTypes = require('./../client/components/Connector/ConnectionTypes');
 
@@ -56,8 +47,6 @@ module.exports = {
     Mimoto: {},
 
     // services
-    _app: null,
-    _server: null,
     _socketIO: null,
 
     // managers
@@ -73,22 +62,15 @@ module.exports = {
     /**
      * Constructor
      */
-    __construct: function(config)
+    __construct: function(args, configFile, io)
     {
         // 1. store
-        if (config.mode && config.mode === 'prod' || config.mode === 'dev') this._config.mode = config.mode;
-        if (config.https === true || config.https === false) this._config.https = config.https;
-        if (config.mongo === true || config.mongo === false) this._config.mongo = config.mongo;
-        if (config.mongoauthenticate === true || config.mongoauthenticate === false) this._config.mongoauthenticate = config.mongoauthenticate;
+        this._config = args;
+        this._configFile = configFile;
+        this._socketIO = io;
 
-        // 2. load
-        let jsonConfigFile = Module_FS.readFileSync('SyncDrop.config.json');
-
-        // 3. convert
-        this._configFile = JSON.parse(jsonConfigFile);
-
-        // 4. boot up
-        if (!this._startupMongoDB()) this._startupSocketIO();
+        // 2. boot up
+        if (!this._startupMongoDB()) this._onSocketIOConnected();
     },
 
     /**
@@ -117,84 +99,7 @@ module.exports = {
     _onMongoDBReady: function()
     {
         // 1. start
-        this._startupSocketIO();
-    },
-
-    /**
-     * Startup SocketIO
-     * @private
-     */
-    _startupSocketIO: function()
-    {
-        // 1. init Express
-        this._app = Module_Express();
-        
-        // Configure EJS and static paths
-        this._app.set('view engine', 'ejs');
-        this._app.set('views', __dirname + '/../../views');
-        
-        // Serve static files
-        this._app.use('/static', Module_Express.static(__dirname + '/../../web/static'));
-        // Serve root files (favicon, manifest, etc.)
-        this._app.use(Module_Express.static(__dirname + '/../../web'));
-
-        // Config middleware to inject into templates
-        this._app.use((req, res, next) => {
-            // Get local IP for QR code generation
-            let localIp = '127.0.0.1';
-            const interfaces = Module_OS.networkInterfaces();
-            for (const name of Object.keys(interfaces)) {
-                for (const iface of interfaces[name]) {
-                    if (iface.family === 'IPv4' && !iface.internal) {
-                        localIp = iface.address;
-                        break;
-                    }
-                }
-            }
-
-            res.locals.config = this._configFile;
-            res.locals.localIp = localIp;
-            res.locals.manifest = {};
-            try {
-                res.locals.manifest = JSON.parse(Module_FS.readFileSync(__dirname + '/../../web/static/dist/manifest.json'));
-            } catch (e) {}
-            next();
-        });
-
-        // Routes
-        this._app.get('/', (req, res) => res.render('app', { section: 'app' }));
-        this._app.get('/connect', (req, res) => res.render('app', { section: 'app' }));
-        this._app.get('/faq', (req, res) => res.render('app', { section: 'faq' }));
-        this._app.get('/terms-and-conditions', (req, res) => res.render('app', { section: 'terms' }));
-
-        // 2. setup Server
-        if (this._config.https)
-        {
-            this._server = new Module_HTTPS.createServer({
-                key: Module_FS.readFileSync(this._configFile.ssl.key.toString(), 'utf8'),
-                cert: Module_FS.readFileSync(this._configFile.ssl.certificate.toString(), 'utf8')
-            }, this._app);
-        }
-        else
-        {
-            this._server = new Module_HTTP.createServer(this._app, { pingTimeout: 5000, allowUpgrades: false, upgradeTimeout: 5000});
-        }
-
-        // 2. setup
-        this._socketIO = Module_SocketIO(this._server, {
-            cors: {
-                origin: this._configFile.socketio.cors,
-                methods: ["GET", "POST"]
-            }
-        });
-
-        // 3. configure
-        this._socketIO.on('connection', this._onSocketConnect.bind(this));
-
-        // 4. listen
-        let port = process.env.PORT || this._configFile.socketio.server.port;
-        let host = process.env.RENDER ? '0.0.0.0' : this._configFile.socketio.server.host;
-        this._server.listen(port, host, this._onSocketIOConnected.bind(this));
+        this._onSocketIOConnected();
     },
 
 
@@ -204,6 +109,9 @@ module.exports = {
      */
     _onSocketIOConnected: function()
     {
+        // Configure socket connection handler now
+        this._socketIO.on('connection', this._onSocketConnect.bind(this));
+
         // 1. startup
         this._init();
     },
@@ -217,14 +125,13 @@ module.exports = {
         // 1. extend core
         PairManager.prototype.Mimoto = this.Mimoto;
         DeviceManager.prototype.Mimoto = this.Mimoto;
-        StartupInfo.prototype.Mimoto = this.Mimoto;
-        Pair.prototype.Mimoto = this.Mimoto;
+                Pair.prototype.Mimoto = this.Mimoto;
 
         // 2. init core
         this.Mimoto.logger = new Logger((this._configFile.logtofile.file) ? this._configFile.logtofile.file.toString() : '', this._config.mode === this.DEVELOPMENT);
 
         // 3. output
-        new StartupInfo(this._configFile, this._config, this.Mimoto.mongoDB.isRunning());
+
 
         // 4. init core
         this.Mimoto.deviceManager = new DeviceManager();
@@ -267,8 +174,7 @@ module.exports = {
         socket.on(ConnectorEvents.prototype.DATA_RECEIVED, this._onReceiverDataReceived.bind(this, socket));
 
         // 6. configure - setting events
-        socket.on(ConnectorEvents.prototype.REQUEST_TOGGLE_DIRECTION, this._onRequestToggleDirection.bind(this, socket));
-
+        
         // 7. configure - handshake events
         socket.on(ConnectorEvents.prototype.REQUEST_PRIMARYDEVICE_MANUALCODE, this._onRequestPrimaryDeviceManualCode.bind(this, socket));
         socket.on(ConnectorEvents.prototype.REQUEST_SECONDARYDEVICE_CONNECT_BY_MANUALCODE, this._onRequestSecondaryDeviceConnectByManualCode.bind(this, socket));
@@ -643,7 +549,7 @@ module.exports = {
         }
 
         // 4. manual pairing: first device (primary) shares input; second device receives (opposite of QR default)
-        pair.setDirection(ToggleDirectionStates.prototype.SWAPPED);
+        pair.setDirection('SWAPPED');
 
         // 5. send
         if (pair.hasSecondaryDevice()) pair.getSecondaryDevice().emit(ConnectorEvents.prototype.UPDATE_SECONDARYDEVICE_CONNECTED_BY_MANUALCODE, pair.getSecondaryDeviceID(), pair.getPrimaryDevicePublicKey(), pair.getDirection());
@@ -813,25 +719,4 @@ module.exports = {
 
 };
 
-// init
-this.Mimoto = {};
-this.Mimoto.config = {};
 
-// read
-process.argv.forEach((value, index) => {
-    if (value.startsWith('mode='))
-    {
-        this.Mimoto.config.mode = (value.slice('mode='.length) === 'dev') ? 'dev' : 'prod';
-    }
-    if (value.startsWith('https='))
-    {
-        this.Mimoto.config.https = (value.slice('https='.length) === 'false') ? false : true;
-    }
-    if (value.startsWith('mongoauthenticate='))
-    {
-        this.Mimoto.config.mongoauthenticate = (value.slice('mongoauthenticate='.length) === 'false') ? false : true;
-    }
-});
-
-// auto-start
-module.exports.__construct(this.Mimoto.config);
