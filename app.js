@@ -1,47 +1,26 @@
 const express = require('express');
 const http = require('http');
-const https = require('https');
-const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const socketIo = require('socket.io');
 
-// Import configuration and routing
-const routes = require('./app/server/routes');
-const SocketController = require('./app/server/SocketController');
-
-// 1. Parse command line args
-const args = {
-    mode: 'prod',
-    https: true,
-    mongo: true,
-    mongoauthenticate: true
-};
-process.argv.forEach((val) => {
-    let [key, value] = val.split('=');
-    if (value !== undefined) {
-        if (value === 'true') value = true;
-        if (value === 'false') value = false;
-        args[key] = value;
+const app = express();
+const server = http.createServer(app);
+const io = socketIo(server, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"]
     }
 });
 
-// 2. Load Config File
-const jsonConfigFile = fs.readFileSync(path.join(__dirname, 'SyncDrop.config.json'), 'utf8');
-const configFile = JSON.parse(jsonConfigFile);
+// Serve the static frontend built by Parcel
+app.use(express.static(path.join(__dirname, 'dist')));
 
-// 3. Initialize Express
-const app = express();
-
-// Configure EJS
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-
-// Serve static assets from standard public folder
+// Also serve public files just in case
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Middleware to inject config into templates
-app.use((req, res, next) => {
+// Endpoint to get the local network IP for the QR code
+app.get('/api/ip', (req, res) => {
+    const os = require('os');
     let localIp = '127.0.0.1';
     const interfaces = os.networkInterfaces();
     for (const name of Object.keys(interfaces)) {
@@ -52,49 +31,38 @@ app.use((req, res, next) => {
             }
         }
     }
-
-    res.locals.config = configFile;
-    res.locals.localIp = localIp;
-    res.locals.manifest = {};
-    try {
-        res.locals.manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'dist', 'manifest.json'), 'utf8'));
-    } catch (e) {}
-    next();
+    // If deployed on Render, we want to use the actual host, but for local testing, we use the local IP
+    res.json({ ip: localIp });
 });
 
-// Use our extracted routes
-app.use('/', routes);
+io.on('connection', (socket) => {
+    console.log('New client connected:', socket.id);
 
-// 4. Setup Server
-let server;
-if (args.https) {
-    server = https.createServer({
-        key: fs.readFileSync(configFile.ssl.key.toString(), 'utf8'),
-        cert: fs.readFileSync(configFile.ssl.certificate.toString(), 'utf8')
-    }, app);
-} else {
-    server = http.createServer(app, { pingTimeout: 5000, allowUpgrades: false, upgradeTimeout: 5000 });
-}
+    // Both PC and Phone join a "room" identified by the unique token
+    socket.on('join_room', (token) => {
+        socket.join(token);
+        console.log(`Socket ${socket.id} joined room ${token}`);
+    });
 
-// 5. Setup Socket.IO
-const io = socketIo(server, {
-    cors: {
-        origin: configFile.socketio.cors,
-        methods: ["GET", "POST"]
-    }
+    // When the phone sends data, broadcast it to the PC in the same room
+    socket.on('send_data', (data) => {
+        const { token, text } = data;
+        console.log(`Data sent to room ${token}`);
+        // Broadcast to everyone in the room (which is just the PC)
+        socket.to(token).emit('receive_data', text);
+    });
+
+    socket.on('disconnect', () => {
+        console.log('Client disconnected:', socket.id);
+    });
 });
 
-// 6. Initialize SocketController
-SocketController.__construct(args, configFile, io);
+// Use PORT from environment (Render injects this automatically) or fallback to 3000
+const port = process.env.PORT || 3000;
 
-// 7. Listen
-const port = process.env.PORT || configFile.socketio.server.port;
-const host = process.env.RENDER ? '0.0.0.0' : configFile.socketio.server.host;
-
-server.listen(port, host, () => {
-    console.log(`\n===============================================================================================`);
-    console.log(`--- SyncDrop                                                                                ---`);
-    console.log(`---                                                                                         ---`);
-    console.log(`--- listening on ${host}:${port}                                                            ---`);
-    console.log(`===============================================================================================\n`);
+server.listen(port, () => {
+    console.log(`\n=========================================`);
+    console.log(`--- SyncDrop Backend Running          ---`);
+    console.log(`--- Listening on port ${port}              ---`);
+    console.log(`=========================================\n`);
 });

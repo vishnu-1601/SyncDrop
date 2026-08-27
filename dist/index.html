@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>SyncDrop - Secure Text &amp; Password Transfer</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel=stylesheet><link rel=stylesheet href=SyncDrop.758476bc.css><body>
+    <div class=app-container>
+        <header>
+            <h1>SyncDrop</h1>
+            <p class=tagline>Securely transfer text and passwords</p>
+        </header>
+
+        <main>
+            
+            <div id=view-receiver class="hidden view">
+                <div class=card>
+                    <p class=instruction>Scan with another device to connect</p>
+                    <div id=qr-container class=qr-container></div>
+                </div>
+
+                <div id=data-display class="card hidden" style=margin-top:1rem>
+                    <p class=instruction>Data received:</p>
+                    <div id=received-text class=received-text></div>
+                    <button id=btn-copy class=button>Copy to Clipboard</button>
+                    <button id=btn-clear class="button danger" style=margin-top:.5rem>Clear</button>
+                </div>
+            </div>
+
+            
+            <div id=view-sender class="hidden view">
+                <div class=card>
+                    <p class=instruction>Connected! Send text to your PC.</p>
+                    <textarea id=input-text placeholder="Type your text or paste a password here..."></textarea>
+                    <button id=btn-send class=button>Send Securely</button>
+                    <div id=send-status class="hidden status-msg">Sent successfully!</div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 SyncDrop. Simple &amp; Secure.</p>
+        </footer>
+    </div>
+
+    <script type=module src=SyncDrop.6fee9354.js></script>
+
+
