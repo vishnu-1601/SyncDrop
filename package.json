@@ -5,7 +5,7 @@
     "repository": "https://github.com/SebastianKersten/SyncDrop",
     "license": "Copyright by The Social Code Repository",
     "scripts": {
-        "start": "node app.js mode=production https=false mongoauthenticate=false",
+        "start": "node app.js mode=production https=false mongoauthenticate=false mongo=false",
         "build": "npx webpack --mode production"
     },
     "dependencies": {
