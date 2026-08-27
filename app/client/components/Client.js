@@ -948,7 +948,7 @@ module.exports.prototype = {
         document.querySelector('[data-mimoto-id="main-interface-header-background"]').remove();
 
         // 3. swap logo
-        document.querySelector('[data-mimoto-id="logo"]').src = 'static/images/copypaste-logo-white.png';
+        document.querySelector('[data-mimoto-id="logo"]').src = 'static/images/syncdrop-logo-white.png';
 
         // 4. show warning
         document.body.classList.add('security_compromised');

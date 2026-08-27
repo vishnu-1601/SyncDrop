@@ -1,8 +1,8 @@
 {
-    "name": "copypaste.me",
+    "name": "syncdrop",
     "version": "1.0.0",
     "description": "Frictionless sharing between devices",
-    "repository": "https://github.com/SebastianKersten/CopyPaste.me",
+    "repository": "https://github.com/SebastianKersten/SyncDrop",
     "license": "Copyright by The Social Code Repository",
     "dependencies": {
         "@fortawesome/fontawesome-free": "^7.2.0",

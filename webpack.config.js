@@ -11,14 +11,14 @@ module.exports = {
 
     // --- Javascript ---
 
-    // entry: './app/client/CopyPaste.client.js',
+    // entry: './app/client/SyncDrop.client.js',
     entry: [
-        './app/client/CopyPaste.client.js',
-        './app/client/CopyPaste.client.scss',
+        './app/client/SyncDrop.client.js',
+        './app/client/SyncDrop.client.scss',
     ],
     output: {
         path: path.resolve(__dirname, 'web/static/dist'),
-        filename: 'CopyPaste.[chunkhash].js'
+        filename: 'SyncDrop.[chunkhash].js'
     },
     watch: true,
     mode: "production",
@@ -64,10 +64,10 @@ module.exports = {
 
     plugins: [
         new CleanWebpackPlugin(),
-        new webpack.BannerPlugin('CopyPaste.me - Frictionless sharing between devices\nCreated by The Social Code\n\n@author  Sebastian Kersten\n\nPlease help keeping the service free by donating: https://paypal.me/thesocialcode\n'),
+        new webpack.BannerPlugin('SyncDrop - Secure Text & Password Transfer\n'),
         new WebpackManifestPlugin( { publicPath: "" } ),
         new MiniCssExtractPlugin({
-            filename: 'CopyPaste.[chunkhash].css'
+            filename: 'SyncDrop.[chunkhash].css'
         }),
         new WebpackDoneNotification()
     ]

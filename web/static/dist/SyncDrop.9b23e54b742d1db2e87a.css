@@ -1,15 +1,10 @@
 /*!
- * CopyPaste.me - Frictionless sharing between devices
- * Created by The Social Code
- *
- * @author  Sebastian Kersten
- *
- * Please help keeping the service free by donating: https://paypal.me/thesocialcode
+ * SyncDrop - Secure Text & Password Transfer
  *
  */
-/*!*****************************************************************************************************************************************************************************************!*\
-  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[0].use[1]!./node_modules/sass-loader/dist/cjs/index.js??ruleSet[1].rules[0].use[2]!./app/client/CopyPaste.client.scss ***!
-  \*****************************************************************************************************************************************************************************************/
+/*!****************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[0].use[1]!./node_modules/sass-loader/dist/cjs/index.js??ruleSet[1].rules[0].use[2]!./app/client/SyncDrop.client.scss ***!
+  \****************************************************************************************************************************************************************************************/
 div.button, a.button {
   display: inline-block;
   background-color: #333333;

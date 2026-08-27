@@ -1,5 +1,5 @@
 /**
- * CopyPaste.me
+ * SyncDrop
  *
  * @author Sebastian Kersten (@supertaboo)
  */
@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. output credits and call for donation
     if (console)
     {
-        console.log('CopyPaste.me - Frictionless sharing between devices - Created by The Social Code');
-        console.log('Please help keeping this service free by donating: https://paypal.me/thesocialcode');
+        console.log('SyncDrop - Secure Text & Password Transfer');
+        console.log('');
         console.log('');
     }
 
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }.bind(this));
 
     // 10. verify
-    if (!document.CopyPaste.autoRun) return;
+    if (!document.SyncDrop.autoRun) return;
 
     // 11. startup
     this.client = new Client(sURL + sPort);

@@ -1,5 +1,5 @@
 /**
- * CopyPaste.me
+ * SyncDrop
  *
  * @author Sebastian Kersten (@supertaboo)
  */
@@ -82,7 +82,7 @@ module.exports = {
         if (config.mongoauthenticate === true || config.mongoauthenticate === false) this._config.mongoauthenticate = config.mongoauthenticate;
 
         // 2. load
-        let jsonConfigFile = Module_FS.readFileSync('CopyPaste.config.json');
+        let jsonConfigFile = Module_FS.readFileSync('SyncDrop.config.json');
 
         // 3. convert
         this._configFile = JSON.parse(jsonConfigFile);
