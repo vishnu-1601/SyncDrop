@@ -150,20 +150,39 @@ if (token) {
     const btnCopy = document.getElementById('btn-copy');
     const btnClear = document.getElementById('btn-clear');
 
+    let currentReceivedRaw = '';
+
     socket.on('receive_data', (payload) => {
         const isObj = typeof payload === 'object' && payload !== null;
         const text = isObj ? (payload.text || '') : payload;
         const type = isObj ? (payload.type || 'text') : 'text';
 
-        receivedText.textContent = text;
+        currentReceivedRaw = text;
 
-        if (dataTypeBadge) {
-            dataTypeBadge.textContent = type === 'password' ? 'Password' : 'Text';
-            dataTypeBadge.classList.remove('hidden');
-        }
+        if (type === 'password') {
+            // Mask password characters with bullet dots
+            receivedText.textContent = '•'.repeat(Math.max(text.length, 8));
+            receivedText.classList.add('masked-password');
 
-        if (dataInstruction) {
-            dataInstruction.textContent = type === 'password' ? 'Password received:' : 'Text received:';
+            if (dataTypeBadge) {
+                dataTypeBadge.textContent = 'Password';
+                dataTypeBadge.classList.remove('hidden');
+            }
+            if (dataInstruction) {
+                dataInstruction.textContent = 'Password received (hidden):';
+            }
+        } else {
+            // Plain text
+            receivedText.textContent = text;
+            receivedText.classList.remove('masked-password');
+
+            if (dataTypeBadge) {
+                dataTypeBadge.textContent = 'Text';
+                dataTypeBadge.classList.remove('hidden');
+            }
+            if (dataInstruction) {
+                dataInstruction.textContent = 'Text received:';
+            }
         }
 
         dataDisplay.classList.remove('hidden');
@@ -171,7 +190,7 @@ if (token) {
 
     btnCopy.addEventListener('click', async () => {
         try {
-            await navigator.clipboard.writeText(receivedText.textContent);
+            await navigator.clipboard.writeText(currentReceivedRaw);
             const originalText = btnCopy.textContent;
             btnCopy.textContent = "Copied!";
             setTimeout(() => { btnCopy.textContent = originalText; }, 2000);
@@ -181,7 +200,9 @@ if (token) {
     });
 
     btnClear.addEventListener('click', () => {
+        currentReceivedRaw = '';
         receivedText.textContent = '';
+        receivedText.classList.remove('masked-password');
         dataDisplay.classList.add('hidden');
     });
 }
