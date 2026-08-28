@@ -23,7 +23,10 @@
                 </div>
 
                 <div id="data-display" class="card hidden" style="margin-top: 1rem;">
-                    <p class="instruction">Data received:</p>
+                    <div class="data-header">
+                        <span id="data-type-badge" class="badge hidden">Password</span>
+                        <p id="data-instruction" class="instruction" style="margin-bottom: 0.5rem;">Data received:</p>
+                    </div>
                     <div id="received-text" class="received-text"></div>
                     <button id="btn-copy" class="button">Copy to Clipboard</button>
                     <button id="btn-clear" class="button danger" style="margin-top: 0.5rem;">Clear</button>
@@ -33,8 +36,32 @@
             <!-- Sender View (Phone) -->
             <div id="view-sender" class="view hidden">
                 <div class="card">
-                    <p class="instruction">Connected! Send text to your PC.</p>
-                    <textarea id="input-text" placeholder="Type your text or paste a password here..."></textarea>
+                    <p class="instruction">Connected! Send to your PC.</p>
+
+                    <!-- Mode Selector Tabs -->
+                    <div class="mode-tabs">
+                        <button type="button" id="tab-text" class="tab-btn active">Text</button>
+                        <button type="button" id="tab-password" class="tab-btn">Password</button>
+                    </div>
+
+                    <!-- Text Mode Input -->
+                    <div id="text-mode-container">
+                        <textarea id="input-text" placeholder="Type or paste your text here..."></textarea>
+                    </div>
+
+                    <!-- Password Mode Input -->
+                    <div id="password-mode-container" class="hidden">
+                        <div class="password-input-wrapper">
+                            <input id="input-password" type="password" placeholder="Enter or paste password..." autocomplete="off" spellcheck="false" />
+                            <button type="button" id="btn-toggle-eye" class="eye-btn" aria-label="Toggle password visibility" title="Show/Hide Password">
+                                <svg id="eye-icon" class="eye-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
                     <button id="btn-send" class="button">Send Securely</button>
                     <div id="send-status" class="status-msg hidden">Sent successfully!</div>
                 </div>

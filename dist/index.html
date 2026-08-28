@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>SyncDrop - Secure Text &amp; Password Transfer</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel=stylesheet><link rel=stylesheet href=SyncDrop.758476bc.css><body>
+<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>SyncDrop - Secure Text &amp; Password Transfer</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel=stylesheet><link rel=stylesheet href=SyncDrop.edaf2e83.css><body>
     <div class=app-container>
         <header>
             <h1>SyncDrop</h1>
@@ -14,7 +14,10 @@
                 </div>
 
                 <div id=data-display class="card hidden" style=margin-top:1rem>
-                    <p class=instruction>Data received:</p>
+                    <div class=data-header>
+                        <span id=data-type-badge class="badge hidden">Password</span>
+                        <p id=data-instruction class=instruction style=margin-bottom:.5rem>Data received:</p>
+                    </div>
                     <div id=received-text class=received-text></div>
                     <button id=btn-copy class=button>Copy to Clipboard</button>
                     <button id=btn-clear class="button danger" style=margin-top:.5rem>Clear</button>
@@ -24,8 +27,29 @@
             
             <div id=view-sender class="hidden view">
                 <div class=card>
-                    <p class=instruction>Connected! Send text to your PC.</p>
-                    <textarea id=input-text placeholder="Type your text or paste a password here..."></textarea>
+                    <p class=instruction>Connected! Send to your PC.</p>
+
+                    
+                    <div class=mode-tabs>
+                        <button type=button id=tab-text class="active tab-btn">Text</button>
+                        <button type=button id=tab-password class=tab-btn>Password</button>
+                    </div>
+
+                    
+                    <div id=text-mode-container>
+                        <textarea id=input-text placeholder="Type or paste your text here..."></textarea>
+                    </div>
+
+                    
+                    <div id=password-mode-container class=hidden>
+                        <div class=password-input-wrapper>
+                            <input id=input-password type=password placeholder="Enter or paste password..." autocomplete=off spellcheck=false>
+                            <button type=button id=btn-toggle-eye class=eye-btn aria-label="Toggle password visibility" title="Show/Hide Password">
+                                <svg id=eye-icon fill=none stroke=currentColor stroke-linecap=round stroke-linejoin=round stroke-width=2 class=eye-svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8"/><circle cx=12 cy=12 r=3 /></svg>
+                            </button>
+                        </div>
+                    </div>
+
                     <button id=btn-send class=button>Send Securely</button>
                     <div id=send-status class="hidden status-msg">Sent successfully!</div>
                 </div>
@@ -37,6 +61,6 @@
         </footer>
     </div>
 
-    <script type=module src=SyncDrop.6fee9354.js></script>
+    <script type=module src=SyncDrop.92689299.js></script>
 
 

@@ -46,10 +46,13 @@ io.on('connection', (socket) => {
 
     // When the phone sends data, broadcast it to the PC in the same room
     socket.on('send_data', (data) => {
-        const { token, text } = data;
-        console.log(`Data sent to room ${token}`);
+        const token = data?.token;
+        const payload = typeof data === 'object' && data !== null && data.text !== undefined
+            ? { text: data.text, type: data.type || 'text' }
+            : { text: data, type: 'text' };
+        console.log(`Data (${payload.type}) sent to room ${token}`);
         // Broadcast to everyone in the room (which is just the PC)
-        socket.to(token).emit('receive_data', text);
+        socket.to(token).emit('receive_data', payload);
     });
 
     socket.on('disconnect', () => {
