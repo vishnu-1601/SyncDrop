@@ -1,5 +1,4 @@
 <div align="center">
-  <img src="public/images/syncdrop-logo.png" alt="SyncDrop logo" width="180" />
 
   # SyncDrop
 
